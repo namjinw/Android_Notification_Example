@@ -3,13 +3,16 @@ package com.example.notification_example.helper
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.example.notification_example.MainActivity
 import com.example.notification_example.R
+import com.example.notification_example.receiver.MyReceiver
 
 // 알림 관련 객체
 class NotificationHelper(private val context: Context) { // 생성자로 context를 받음
@@ -19,8 +22,11 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
 
     // 알림 보내는 함수
     fun showNotification() = manager.notify(1, createNotification().build())
+
     // 미리 생성한 걸 또 수정 가능하다
-    fun updateNotification() = manager.notify(1, createNotification().setContentTitle("NEW TITLE").build())
+    fun updateNotification() =
+        manager.notify(1, createNotification().setContentTitle("NEW TITLE").build())
+
     // cancel 함수로 알림 지우기도 가능
     fun cancelNotification() = manager.cancel(1)
 
@@ -37,8 +43,22 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
     }
 
     // 알림 생성 함수
-    fun createNotification(): NotificationCompat.Builder =
-        NotificationCompat.Builder(context, "Main Channel ID")
+    fun createNotification(): NotificationCompat.Builder {
+        // 브로드캐스트 리시버 작업 예약
+        val intent = Intent(context, MyReceiver::class.java).apply {
+            putExtra("MESSAGE", "Clicked!") // key-value로 보내기
+            // name = "MESSAGE" (데이터 키), value = "Clicked!" (데이터 값)
+        }
+
+        // 특정 시점에 작업 수행 작업 생성
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,// 구별 값
+            intent, // 데이터를 담은 intent
+            PendingIntent.FLAG_IMMUTABLE // 이 PendingIntent를 다른 곳(시스템, 다른 앱)에서 수정 가능하게 할지 여부
+        )
+
+        return NotificationCompat.Builder(context, "Main Channel ID")
             .setContentTitle("Welcome") // 알림 제목
             .setContentText("Go to the 2026 National 1!") // 알림 본문
             .setSmallIcon(R.mipmap.ic_launcher) // 알림 아이콘
@@ -50,6 +70,9 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
                     .setContentText("unlock to see the message")
                     .build()
             )
+            .addAction(0, "ACTION", pendingIntent) // 상호 작용 버튼 추가
+            // icon = 0 : 아이콘 소스 코드 (0이면 없음), title = "ACTION" 버튼 텍스트, pendingIntent 상호작용 동작
+    }
 
     fun checkPostNotification(activity: MainActivity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

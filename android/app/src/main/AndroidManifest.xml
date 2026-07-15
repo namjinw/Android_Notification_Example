@@ -1,10 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+<!-- <receiver android:name=".receiver.MyReceiver" /> 등록 해야함 -->
     <application
         android:label="notification_example"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <receiver android:name=".receiver.MyReceiver" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
