@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.TaskStackBuilder
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -58,6 +59,16 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
             PendingIntent.FLAG_IMMUTABLE // 이 PendingIntent를 다른 곳(시스템, 다른 앱)에서 수정 가능하게 할지 여부
         )
 
+        // Flutter Activity route 에 경로 데이터 갖기
+        val clickIntent = Intent(context, MainActivity::class.java).apply {
+            putExtra("sibal", "/sub")
+        }
+        // 열 화면 작업 생성
+        // 참고로 페이지 스택은 그대로 보임
+        val clickedPendingIntent = PendingIntent.getActivity(
+            context, 0, clickIntent, PendingIntent.FLAG_IMMUTABLE
+        )
+
         return NotificationCompat.Builder(context, "Main Channel ID")
             .setContentTitle("Welcome") // 알림 제목
             .setContentText("Go to the 2026 National 1!") // 알림 본문
@@ -72,6 +83,7 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
             )
             .addAction(0, "ACTION", pendingIntent) // 상호 작용 버튼 추가
             // icon = 0 : 아이콘 소스 코드 (0이면 없음), title = "ACTION" 버튼 텍스트, pendingIntent 상호작용 동작
+            .setContentIntent(clickedPendingIntent) // 알림을 눌렀을 때 실행될 동작
     }
 
     fun checkPostNotification(activity: MainActivity) {
