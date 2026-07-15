@@ -13,6 +13,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.example.notification_example.MainActivity
 import com.example.notification_example.R
+import com.example.notification_example.Service.TimeService
 import com.example.notification_example.receiver.MyReceiver
 
 // 알림 관련 객체
@@ -23,6 +24,28 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
 
     // 알림 보내는 함수
     fun showNotification() = manager.notify(1, createNotification().build())
+    // progress 알림 함수
+    fun showProgressNotification() = manager.notify(2, createSubNotification(TimeService.gauge).build())
+    fun showCompleteNotification() = manager.notify(2, createCompleteNotification().build())
+
+    fun createSubNotification(gauge: Int): NotificationCompat.Builder {
+
+        return NotificationCompat.Builder(context, "Second Channel ID")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
+            .setProgress(10, gauge, false)
+            .setContentTitle("Download")
+            .setContentText("${gauge}/10")
+    }
+
+    fun createCompleteNotification(): NotificationCompat.Builder {
+
+        return NotificationCompat.Builder(context, "Second Channel ID")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentTitle("Complete")
+    }
 
     // 미리 생성한 걸 또 수정 가능하다
     fun updateNotification() =
@@ -38,6 +61,18 @@ class NotificationHelper(private val context: Context) { // 생성자로 context
                 "Main Channel ID", // 채널 ID
                 "Main Channel", // 채널 이름
                 NotificationManager.IMPORTANCE_DEFAULT // 알림 채널 중요도
+            )
+            manager.createNotificationChannel(channel) // 채널 생성
+        }
+    }
+
+    // 서브 알림 채널 생성 함수
+    fun createSubNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "Second Channel ID", // 채널 ID
+                "Second Channel", // 채널 이름
+                NotificationManager.IMPORTANCE_LOW // 알림 채널 중요도
             )
             manager.createNotificationChannel(channel) // 채널 생성
         }

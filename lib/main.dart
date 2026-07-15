@@ -45,6 +45,7 @@ class _MainPageState extends State<MainPage> {
         button('Simple', () => _onCall('simple')),
         button('Update', () => _onCall('update')),
         button('Cancel', () => _onCall('cancel')),
+        button('Progress', () => _onCall('progress')),
         button(
           'DEFAULT SCREEN',
           () => Navigator.pushNamedAndRemoveUntil(

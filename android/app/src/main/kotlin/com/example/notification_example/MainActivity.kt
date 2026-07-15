@@ -1,6 +1,8 @@
 package com.example.notification_example
 
+import android.content.Intent
 import android.os.Bundle
+import com.example.notification_example.Service.TimeService
 import com.example.notification_example.helper.NotificationHelper
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,6 +16,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         notificationHelper.createNotificationChannel()
+        notificationHelper.createSubNotificationChannel()
         notificationHelper.checkPostNotification(this)
     }
 
@@ -33,6 +36,17 @@ class MainActivity : FlutterActivity() {
                 notificationHelper.cancelNotification()
                 result.success(null)
             }
+            if (call.method == "progress") {
+                val intent = Intent(this, TimeService::class.java)
+                startService(intent)
+                result.success(null)
+            }
         }
+    }
+
+    override fun onDestroy() {
+        val intent = Intent(this, TimeService::class.java)
+        stopService(intent)
+        super.onDestroy()
     }
 }
