@@ -16,7 +16,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         notificationHelper.createNotificationChannel()
-        notificationHelper.createSubNotificationChannel()
+//        notificationHelper.createSubNotificationChannel()
         notificationHelper.checkPostNotification(this)
     }
 
@@ -25,15 +25,16 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kotlin").setMethodCallHandler { call, result ->
             if (call.method == "simple") {
-                notificationHelper.showNotification()
+//                notificationHelper.showNotification()
+                notificationHelper.showMessageNotification()
                 result.success(null)
             }
             if (call.method == "update") {
-                notificationHelper.updateNotification()
+//                notificationHelper.updateNotification()
                 result.success(null)
             }
             if (call.method == "cancel") {
-                notificationHelper.cancelNotification()
+//                notificationHelper.cancelNotification()
                 result.success(null)
             }
             if (call.method == "progress") {
@@ -41,6 +42,7 @@ class MainActivity : FlutterActivity() {
                 startService(intent)
                 result.success(null)
             }
+
         }
     }
 

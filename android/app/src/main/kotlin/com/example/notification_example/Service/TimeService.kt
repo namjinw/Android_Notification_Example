@@ -30,10 +30,10 @@ class TimeService: Service() {
             for (i in 1..10) {
                 delay(1000)
                 gauge++
-                notificationHelper.showProgressNotification()
+//                notificationHelper.showProgressNotification()
                 if (i == 10) {
                     delay(1000)
-                    notificationHelper.showCompleteNotification()
+//                    notificationHelper.showCompleteNotification()
                 }
             }
         }
